@@ -1,0 +1,480 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{subcaption}
+\usepackage{hyperref}
+
+\input{../tech-report/data/numbers.tex}
+
+\newcommand{\coursename}{Systemy wspomagania decyzji}
+\newcommand{\projecttitle}{Planowanie kontroli sanitarnych w~Chicago}
+\newcommand{\projectsubtitle}{Zadanie 2: Wybór metod i narzędzi; implementacja prototypu}
+\newcommand{\authorone}{Wojciech Jasiński}
+\newcommand{\authortwo}{Piotr Iśtok}
+\newcommand{\lecturer}{dr inż. Grzegorz Kunikowski}
+\newcommand{\projectdate}{Warszawa, 2026}
+
+\setlist{itemsep=0.15em, parsep=0pt, topsep=0.3em, partopsep=0pt}
+\setlength{\parskip}{0.5em plus 0.1em}
+\captionsetup[table]{skip=4pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\makeatletter
+\newcommand{\needspace}[1]{\par\begingroup\setlength{\dimen@}{#1}\vskip\z@\@plus\dimen@\penalty -100\vskip\z@\@plus -\dimen@\vskip\dimen@\penalty 9999\vskip -\dimen@\vskip\z@skip\endgroup}
+\makeatother
+
+\definecolor{navy}{HTML}{1F4E79}
+\definecolor{accent}{HTML}{C9731E}
+\hypersetup{colorlinks, linkcolor=navy, urlcolor=navy, citecolor=navy}
+
+
+\tikzset{flow/.style={
+  every node/.style={align=center, font=\scriptsize,
+    execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\relax}},
+  box/.style={draw=navy, fill=navy!6, rounded corners=2pt, text width=3.5cm, minimum height=0.9cm, inner sep=3pt},
+  hum/.style={box, draw=accent, fill=accent!10},
+  dec/.style={draw=navy, fill=white, diamond, aspect=2.4, text width=2.4cm, inner sep=0pt},
+  hdec/.style={dec, draw=accent},
+  term/.style={draw=black!60, fill=black!5, rounded corners=9pt, text width=2.6cm, minimum height=0.65cm, inner sep=3pt},
+  off/.style={draw=black!40, fill=black!4, text=black!75, rounded corners=2pt, text width=2.3cm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]}, black!70, semithick},
+  ans/.style={font=\scriptsize\bfseries, inner sep=2pt}}}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \includegraphics[width=0.75\textwidth]{../tech-report/politechnika.png}\par
+  \vspace{2.5cm}
+  {\large \coursename\par}
+  \vspace{1.5cm}
+  {\LARGE\bfseries \projecttitle\par}
+  \vspace{0.5cm}
+  {\Large \projectsubtitle\par}
+  \vspace{2.5cm}
+  {\large Autorzy\par}
+  \vspace{0.3cm}
+  {\large \authorone\par}
+  \vspace{0.1cm}
+  {\large \authortwo\par}
+  \vspace{1cm}
+  {\large Prowadzący\par}
+  \vspace{0.3cm}
+  {\large \lecturer\par}
+  \vfill
+  {\large \projectdate\par}
+\end{titlepage}
+
+\section{Wybór metod}
+
+\subsection{Metody i ich adekwatność}
+
+Problem z karty Z1 składa się z trzech pytań. Na każde odpowiada inna metoda, a system łączy ich
+wyniki.
+\begin{itemize}
+  \item \textbf{Gdzie ryzyko jest największe?} Wyniku kontroli nie znamy przed wizytą, ale można
+        oszacować jego prawdopodobieństwo z historii kontroli. Służy do tego gradient boosting
+        z kalibracją Platta~\cite{platt}, który radzi sobie z brakami danych i różnymi skalami cech.
+  \item \textbf{Co jest najważniejsze dla kierownika?} Kryteria są trzy i łatwo je porównać parami,
+        dlatego wagi wyznacza metoda AHP~\cite{saaty}. Współczynnik zgodności (CR) wykrywa sprzeczne
+        oceny.
+  \item \textbf{Kto, gdzie i w jakiej kolejności?} To problem tras z nagrodami: trzeba jednocześnie
+        wybrać lokale i ułożyć trasy przy limitach czasu. Jest NP-trudny, więc OR-Tools~\cite{ortools}
+        szuka dobrego rozwiązania przez jedną sekundę, bez gwarancji, że jest najlepsze.
+\end{itemize}
+
+\subsection{Kryteria, preferencje i ograniczenia}
+
+\textbf{Kryteria i preferencje.} Priorytet lokalu to ważona suma ryzyka, wrażliwości klientów
+i zaległości, przeskalowanych do przedziału od 0 do 1 wśród lokali zaległych danego dnia:
+\[
+  \text{priorytet} = \text{\WRisk} \cdot \text{ryzyko} + \text{\WVuln} \cdot \text{wrażliwość}
+  + \text{\WOverdue} \cdot \text{zaległość}.
+\]
+Wagi wynikają z domyślnych porównań: ryzyko jest \AhpRV{} razy ważniejsze od wrażliwości
+i \AhpRO{} razy od zaległości, a wrażliwość \AhpVO{} razy od zaległości ($\mathrm{CR}=\text{\CRCrit}$,
+dopuszczalne poniżej 0,1). Kierownik może je zmienić. Wrażliwość grup lokali także pochodzi z AHP:
+\GChildren{} dla placówek dla dzieci i opieki zdrowotnej, \GRest{} dla restauracji, \GRetail{} dla
+sklepów, \GOther{} dla pozostałych. Zaległość mierzymy liczbą dni od ostatniej wizyty (najwyżej 730),
+a nie od terminu kontroli, jak zakładała karta Z1. Termin decyduje o tym, czy lokal trafia do rankingu.
+
+\textbf{Ograniczenia.} Inspektor wykonuje do 6 wizyt w ciągu 8 godzin, łącznie z dojazdami. Algorytm
+układa trasy tak, by zmniejszyć sumę czasu dojazdów i kar za pominięte lokale. Kara rośnie
+z priorytetem, a dla wizyt obowiązkowych jest tak wysoka, że wypadają z planu tylko wtedy, gdy się
+w nim nie mieszczą. Model nie używa dochodu dzielnic ani współrzędnych lokalu. Dodatkowo ranking jest
+równoważony: każda z pięciu grup dzielnic, wydzielonych według dochodu, dostaje wczesne wizyty
+proporcjonalnie do oczekiwanej liczby wyników negatywnych.
+
+\section{Proces decyzyjny}
+
+\textbf{Przypadek użycia.} Kierownik korzysta z systemu przed wyjściem inspektorów w teren, aby ustalić,
+kto odwiedzi które lokale. Inspektor korzysta z niego w ciągu dnia: widzi trasę i powód każdej wizyty,
+a po kontroli wpisuje wynik. Cały proces pokazuje rysunek~\ref{fig:process}, a krok, w którym system
+układa plan, rozwija rysunek~\ref{fig:algorithm}.
+
+\textbf{Zakres automatyzacji.} System sam wyznacza zaległe lokale, szacuje ryzyko, liczy priorytety
+i układa trasy. Wynik jest tylko propozycją: żaden plan nie trafia do inspektorów bez zatwierdzenia.
+
+\textbf{Rola decydenta.} Kierownik wybiera zespół, ustala wagi, przypina lub pomija lokale i może
+wyłączyć równoważenie dzielnic. System ostrzega go o wizytach, które się nie zmieściły, i o nierównym
+rozkładzie wizyt, ale decyzja należy do kierownika. Zatwierdzony plan można zmieniać do wpisania
+pierwszego wyniku.
+
+\begin{figure}[tp]
+\centering
+\begin{tikzpicture}[flow, y=0.8cm]
+  \foreach \x/\name in {0/Kierownik, 5.3/System, 10.6/Inspektor} {
+    \draw[black!30] (\x-2.65,1.6) rectangle (\x+2.65,-17.9);
+    \node[font=\small\bfseries] at (\x,1.2) {\name};
+  }
+  \node[term] (start) at (0,0.3) {Początek dnia};
+  \node[hum] (choose) at (0,-1.4) {Wybiera dzień i inspektorów, którzy wychodzą w teren};
+  \node[hum] (change) at (0,-4.7) {Pomija lub przypina lokal, zmienia zespół, wagi albo równoważenie dzielnic};
+  \node[hum] (review) at (0,-8.2) {Przegląda trasy, uzasadnienia i ostrzeżenia};
+  \node[hdec] (ok) at (0,-10.6) {Czy plan jest do przyjęcia?};
+  \node[hum] (approve) at (0,-13) {Zatwierdza plan};
+
+  \node[box] (plan) at (5.3,-1.4) {\textbf{Układa propozycję planu} (rys.~\ref{fig:algorithm})};
+  \node[dec, aspect=1.7, text width=2.3cm] (fit) at (5.3,-3.85) {Czy wizyty obowiązkowe się mieszczą?};
+  \node[box] (warn) at (5.3,-6.3) {Ostrzega, ile wizyt zostało poza planem};
+  \node[box] (show) at (5.3,-8.2) {Pokazuje trasy, uzasadnienia i rozkład wizyt według dochodu dzielnic};
+  \node[box] (save) at (5.3,-13) {Zapisuje plan w bazie i udostępnia trasy};
+  \node[box] (update) at (5.3,-15.5) {Dopisuje wyniki do historii lokali};
+  \node[term] (stop) at (5.3,-17.2) {Koniec dnia};
+
+  \node[hum] (visit) at (10.6,-10.6) {Odwiedza kolejny lokal na trasie};
+  \node[hum] (record) at (10.6,-13) {Wpisuje wynik wizyty, także gdy nie wszedł do lokalu};
+  \node[hdec] (more) at (10.6,-15.5) {Czy zostały wizyty na trasie?};
+
+  \draw[arr] (start) -- (choose);
+  \draw[arr] (choose) -- (plan);
+  \draw[arr] (plan) -- (fit);
+  \draw[arr] (fit) -- node[ans, right] {nie} (warn);
+  \draw[arr] (warn) -- (show);
+  \draw[arr] (fit.east) -- ++(0.25,0) coordinate (c1) |- (show.east);
+  \node[ans, anchor=north east] at ([yshift=-3mm]c1) {tak};
+  \draw[arr] (show) -- (review);
+  \draw[arr] (review) -- (ok);
+  \draw[arr] (ok) -- node[ans, right] {tak} (approve);
+  \draw[arr] (ok.west) -- ++(-0.35,0) coordinate (c2) |- (change.west);
+  \node[ans, anchor=south west] at ([yshift=3mm]c2) {nie};
+  \draw[arr] (change.east) -- ++(0.55,0) |- ([yshift=-2.5mm]plan.west);
+  \draw[arr] (approve) -- (save);
+  \draw[arr] (save.east) -- ++(0.5,0) |- (visit.west);
+  \draw[arr] (visit) -- (record);
+  \draw[arr] (record) -- (more);
+  \draw[arr] (more.east) -- ++(0.35,0) coordinate (c3) |- (visit.east);
+  \node[ans, anchor=south east] at ([yshift=3mm]c3) {tak};
+  \draw[arr] (more) -- node[ans, above] {nie} (update);
+  \draw[arr] (update) -- (stop);
+\end{tikzpicture}
+\caption{Proces decyzyjny w ciągu dnia. Pomarańczowe kroki wykonuje człowiek, granatowe system.}
+\label{fig:process}
+\end{figure}
+
+\begin{figure}[tp]
+\centering
+\begin{tikzpicture}[flow, y=0.95cm]
+  \node[term, text width=5.4cm] (start) at (0,0) {Dzień, zespół, wagi AHP i zmiany kierownika};
+  \node[dec] (open) at (0,-1.9) {Czy lokal nadal działa?};
+  \node[dec] (due) at (0,-4.1) {Czy minął termin kontroli rutynowej?};
+  \node[box, text width=5.4cm] (score) at (0,-6) {Szacuje ryzyko i liczy priorytet: ryzyko, wrażliwość klientów, zaległość};
+  \node[dec] (bal) at (0,-7.7) {Czy włączono równoważenie dzielnic?};
+  \node[box, text width=3.1cm, minimum height=1.2cm] (fair) at (-2.1,-9.7) {Kolejność według priorytetu z podziałem na grupy dochodu};
+  \node[box, text width=3.1cm, minimum height=1.2cm] (plain) at (2.1,-9.7) {Kolejność według samego priorytetu};
+  \node[dec, text width=3.6cm] (skip) at (0,-12.2) {Czy kierownik pominął lokal lub obejmuje go wizyta obowiązkowa?};
+  \node[dec, text width=3.3cm] (top) at (0,-15.1) {Czy lokal jest przypięty lub wśród 100 pierwszych?};
+  \node[box, text width=5.4cm] (solve) at (0,-17.4) {\textbf{Układa trasy} (OR-Tools): do 6 wizyt i 8 godzin na inspektora; wybiera lokale o wysokiej wadze i krótkie dojazdy};
+  \node[dec] (fit) at (0,-19.4) {Czy wizyta zmieściła się w trasach?};
+  \node[term, text width=5.4cm] (out) at (0,-21.2) {Trasy z kolejnością, godzinami i uzasadnieniem};
+
+  \node[box, text width=2.5cm] (mand) at (-5.6,-4) {Zbiera wizyty obowiązkowe: zgłoszenia z dnia, zaległe do 7 dni i ponowne kontrole};
+  \node[box, text width=2.5cm] (merge) at (-5.6,-7.7) {Łączy zgłoszenia z tego samego lokalu w jedną wizytę};
+  \node[box, text width=2.5cm] (prize) at (-5.6,-11.9) {Nadaje im najwyższą wagę, przed lokalami przypiętymi i rutynowymi};
+
+  \node[off] (o1) at (5.6,-3) {Nie wchodzi do kolejki};
+  \node[off] (o2) at (5.6,-12.2) {Nie jest planowany jako kontrola rutynowa};
+  \node[off] (o3) at (5.6,-15.1) {Czeka w kolejce na kolejne dni};
+  \node[off] (o4) at (5.6,-19.4) {Poza planem; wizyta obowiązkowa wywołuje ostrzeżenie};
+
+  \draw[arr] (start) -- node[ans, right] {każdy lokal} (open);
+  \draw[arr] (start.west) -| (mand.north);
+  \draw[arr] (open) -- node[ans, right] {tak} (due);
+  \draw[arr] (open.east) -| node[ans, above, pos=0.2] {nie} (o1.north);
+  \draw[arr] (due) -- node[ans, right] {tak} (score);
+  \draw[arr] (due.east) -| node[ans, above, pos=0.2] {nie} (o1.south);
+  \draw[arr] (score) -- (bal);
+  \draw[arr] (bal.west) -| node[ans, above, pos=0.3] {tak} ([xshift=-8mm]fair.north);
+  \draw[arr] (bal.east) -| node[ans, above, pos=0.3] {nie} ([xshift=8mm]plain.north);
+  \draw[arr] (fair.south) -- ++(0,-0.25) -| (skip.north);
+  \draw[arr] (plain.south) -- ++(0,-0.25) -| (skip.north);
+  \draw[arr] (skip) -- node[ans, right] {nie} (top);
+  \draw[arr] (skip) -- node[ans, above] {tak} (o2);
+  \draw[arr] (top) -- node[ans, right] {tak} (solve);
+  \draw[arr] (top) -- node[ans, above] {nie} (o3);
+  \draw[arr] (solve) -- (fit);
+  \draw[arr] (fit) -- node[ans, right] {tak} (out);
+  \draw[arr] (fit) -- node[ans, above] {nie} (o4);
+  \draw[arr] (mand) -- (merge);
+  \draw[arr] (merge) -- (prize);
+  \draw[arr] (prize.south) |- (solve.west);
+\end{tikzpicture}
+\caption{Układanie planu dnia przez system. Lewa gałąź dotyczy wizyt obowiązkowych, środkowa
+kontroli rutynowych, a szare pola to lokale, które nie trafiają do planu.}
+\label{fig:algorithm}
+\end{figure}
+
+\section{Architektura i narzędzia}
+
+W porównaniu z kartą Z1 oddzieliliśmy okresowe przygotowanie danych i modelu od codziennej pracy,
+a bazę rozszerzyliśmy o nieobecności i wagi AHP. Dochód dzielnic, który miał służyć tylko do sprawdzania
+równego traktowania, jest teraz używany także do równoważenia rankingu. Nadal nie jest cechą modelu.
+Rysunek~\ref{fig:components} pokazuje komponenty i przepływy danych.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[flow, y=0.93cm,
+  store/.style={draw=black!60, fill=black!5, cylinder, shape border rotate=90, aspect=0.18,
+                text width=3cm, minimum height=1.1cm, inner sep=3pt},
+  flowlab/.style={font=\scriptsize\itshape, text=black!75, fill=white, inner sep=1.5pt}]
+  \draw[black!30] (-2.2,0.9) rectangle (2.2,-10.4);
+  \draw[black!30] (2.9,0.9) rectangle (13.55,-10.4);
+  \node[font=\small\bfseries] at (0,1.25) {Przygotowanie (okresowo)};
+  \node[font=\small\bfseries] at (8.35,1.25) {Codzienna praca};
+
+  \node[hum] (src) at (0,0) {\textbf{Otwarte dane miasta}\\kontrole, dzielnice, dochód};
+  \node[box] (data) at (0,-2.2) {\textbf{Dane}\\czyszczenie, wspólny schemat};
+  \node[store] (hist) at (0,-4.5) {\textbf{Historia kontroli}\\(pliki Parquet)};
+  \node[box] (train) at (0,-6.9) {\textbf{Uczenie modelu}\\kalibracja i audyt};
+  \node[store] (model) at (0,-9.3) {\textbf{Model ryzyka}\\(plik)};
+
+  \node[box] (due) at (5.4,-4.5) {\textbf{Lokale zaległe}\\termin i cechy lokalu};
+  \node[box] (risk) at (5.4,-6.9) {\textbf{Predykcja}\\ryzyko wyniku negatywnego};
+  \node[box] (prio) at (5.4,-9.3) {\textbf{Preferencje}\\priorytet i równoważenie dzielnic};
+  \node[box, text width=2.9cm] (route) at (11.1,-9.3) {\textbf{Trasy}\\wybór wizyt i kolejność};
+  \node[store] (db) at (11.1,-4.5) {\textbf{Baza aplikacji}\\(SQLite)};
+  \node[box, text width=4.2cm] (app) at (11.1,-2.2) {\textbf{Aplikacja}\\widok kierownika i inspektora};
+  \node[hum, text width=1.8cm] (mgr) at (9.9,0) {\textbf{Kierownik}};
+  \node[hum, text width=1.8cm] (insp) at (12.3,0) {\textbf{Inspektor}};
+
+  \draw[arr] (src) -- node[flowlab] {pliki CSV i JSON} (data);
+  \draw[arr] (data) -- (hist);
+  \draw[arr] (hist) -- node[flowlab] {kontrole do 2024 r.} (train);
+  \draw[arr] (train) -- (model);
+  \draw[arr] (hist) -- (due);
+  \draw[arr] (model.east) -- ++(0.95,0) |- (risk.west);
+  \draw[arr] (due) -- node[flowlab] {cechy lokali} (risk);
+  \draw[arr] (risk) -- node[flowlab] {ryzyko} (prio);
+  \draw[arr] (prio) -- node[flowlab] {ranking} (route);
+  \draw[arr] (db) -- node[flowlab] {wyniki wizyt} (due);
+  \draw[arr] (db.south) -- ++(0,-2.9) -| node[flowlab, pos=0.25] {wagi AHP} ([xshift=13mm]prio.north);
+  \draw[arr] (route.east) -- ++(0.8,0) |- node[flowlab, pos=0.25, rotate=90] {propozycja planu} (app.east);
+  \draw[arr, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (app) -- node[flowlab, right, fill=none] {plan, wyniki} (db);
+  \draw[arr, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (mgr.south) -- (mgr.south |- app.north);
+  \draw[arr, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (insp.south) -- (insp.south |- app.north);
+\end{tikzpicture}
+\caption{Komponenty systemu i przepływy danych. Walce oznaczają miejsca, w których dane są
+zapisywane.}
+\label{fig:components}
+\end{figure}
+
+Całość napisaliśmy w Pythonie, bo ma gotowe biblioteki do każdej części systemu:
+\begin{itemize}
+  \item \textbf{pandas} i \textbf{Shapely}: czyszczenie danych i przypisanie lokali do dzielnic; cała
+        historia kontroli mieści się w pamięci;
+  \item \textbf{scikit-learn}~\cite{sklearn}: model, kalibracja i miary jakości w jednej bibliotece;
+  \item \textbf{OR-Tools}: bezpłatne układanie tras z limitami i możliwością pominięcia wizyty;
+  \item \textbf{Streamlit} i \textbf{SQLite}: szybka budowa interfejsu oraz baza w jednym pliku, bez
+        serwera.
+\end{itemize}
+
+\section{Implementacja prototypu}
+
+\textbf{Zakres.} Prototyp to aplikacja przeglądarkowa. Kierownik układa, zmienia i zatwierdza plan dnia,
+prowadzi listę nieobecności, ustawia wagi AHP i przegląda wyniki. Inspektor widzi swoją trasę i wpisuje
+wyniki. Działa na
+danych historycznych: użytkownik wybiera dzień, a system układa plan na podstawie tego, co było wtedy
+wiadomo. Na prawdziwych danych działają model, priorytety, trasy i ocena wariantów. Uproszczone są czasy
+wizyt i dojazdów, a inspektorzy i wpisane wyniki są fikcyjni. Kod:
+\url{https://github.com/wojtke/chicago-inspections-dss}.
+
+\textbf{Dane i parametry.} Wejściem są rejestr kontroli~\cite{foodinsp} (\NInspections{} kontroli
+do \DataUntil), granice dzielnic~\cite{areas} i dochód mieszkańców~\cite{socio}. Model używa \NFeatures{}
+cech znanych przed kontrolą, głównie z historii lokalu. Kierownik ustala liczbę inspektorów (domyślnie
+13), wagi i równoważenie dzielnic. W konfiguracji są: czas wizyty (45 minut), prędkość dojazdu
+(20~km/h), terminy kontroli rutynowych (182, 365 lub 730 dni, zależnie od kategorii ryzyka), liczba
+lokali branych pod uwagę w trasach (100) i waga priorytetu wobec dojazdu (jednostka priorytetu jest warta
+240 minut jazdy).
+
+\textbf{Podstawowy proces.} Prototyp realizuje wszystkie kroki z rysunków~\ref{fig:process}
+i~\ref{fig:algorithm}. Wpisany wynik uzupełnia historię lokalu i wpływa na plany na kolejne dni. Brak dostępu nie zamyka
+zgłoszenia, a wynik negatywny powoduje ponowną kontrolę po tygodniu.
+
+\textbf{Prezentacja i uzasadnienie.} Kierownik widzi na mapie trasy całego zespołu
+(rys.~\ref{fig:routes}). Po wybraniu inspektora widzi listę jego wizyt, a przy każdej jej powód
+(rys.~\ref{fig:app}a). Karta lokalu rozkłada priorytet na składniki i pokazuje historię kontroli
+(rys.~\ref{fig:app}b), więc rekomendację można sprawdzić i wyjaśnić właścicielowi.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{all-routes.png}
+\caption{Trasy wszystkich inspektorów w planie na 1.12.2026. Mapa: \textcopyright{} OpenStreetMap
+contributors, \textcopyright{} CARTO.}
+\label{fig:routes}
+\end{figure}
+
+\begin{figure}[!tp]
+\centering
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=\linewidth, trim=0 25 0 0, clip]{../manager-plan.jpg}
+\caption{Plan dnia i trasa inspektora}
+\end{subfigure}\par\medskip
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=\linewidth, trim=0 178 0 0, clip]{../place-card.jpg}
+\caption{Karta lokalu}
+\end{subfigure}
+\caption{Widok kierownika: plan na 20.10.2026 i karta jednego z lokali.}
+\label{fig:app}
+\end{figure}
+
+\section{Testowanie, walidacja i kalibracja}
+
+\textbf{Poprawność działania.} Sprawdza ją 36 testów automatycznych, które przechodzą. Dotyczą między
+innymi limitów tras, pierwszeństwa wizyt obowiązkowych, wykrywania sprzecznych ocen AHP i tego, by model
+nie korzystał z informacji późniejszych niż dzień planu.
+
+\textbf{Parametry modelu.} Model uczyliśmy na latach 2015--2023, kalibrowaliśmy na roku 2024
+i testowaliśmy na latach 2025--2026 (\NTest{} kontroli). Na teście AUC wynosi \AucTestGB, tyle samo co dla
+regresji logistycznej; zostaliśmy przy gradient boostingu, który był lepszy na walidacji (\AucValidGB{} wobec
+\AucValidLR). Wśród 10\% lokali ocenionych najwyżej wynik negatywny miało \TopTestCal\%, a wśród
+wszystkich \AllTestCal\%. Po kalibracji przewidywania są bliskie rzeczywistości, z wyjątkiem grupy
+o najwyższym ryzyku (\TopDecilePred\% wobec \TopDecileObs\%). Ze współrzędnych lokalu zrezygnowaliśmy, bo
+pogarszały wynik na teście (AUC \LocTestAuc) i mogły pośrednio wskazywać zamożność dzielnicy. Wagi AHP sprawdziliśmy
+współczynnikiem zgodności i analizą wrażliwości (tabela~\ref{tab:sens}).
+
+\textbf{Adekwatność rozwiązania.} Podobnie jak miasto w 2014 roku~\cite{cityeval}, odtworzyliśmy przeszłe
+kontrole: w pięciu okresach po 60 dni z lat 2025--2026 zmienialiśmy tylko kolejność kontroli rutynowych
+i sprawdzaliśmy, o ile dni wcześniej odwiedzono by lokale z wynikiem negatywnym
+(tabela~\ref{tab:policies}).
+
+\begin{table}[H]
+\centering\small
+\caption{Porównanie wariantów z karty Z1, średnia z pięciu okresów.}
+\label{tab:policies}
+\begin{tabularx}{\textwidth}{@{}Yccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Wyprzedzenie wobec miasta (dni)} & \\
+\cmidrule(lr){2-3}
+Wariant & wszystkie lokale & dzieci i opieka zdrowotna & Km na wizytę \\
+\midrule
+W0 Kolejność miasta & 0,0 & 0,0 & 3,1 \\
+W1 Kolejność losowa & 0,3 & 0,4 & 3,4 \\
+W2 Tylko ryzyko & 6,5 & 5,8 & 3,3 \\
+W3 Ryzyko i skutki & 4,9 & 23,7 & 3,2 \\
+W4 Pełny system & 5,0 & 23,7 & 1,7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Wpływ zmiany danych i preferencji.} Plan na 20 października 2026 roku ułożyliśmy kilka razy, za
+każdym razem zmieniając jedno założenie (tabela~\ref{tab:sens}). Najsilniej działają wagi: przy nacisku
+na ryzyko w planie nie ma placówek dla dzieci ani opieki zdrowotnej, a przy nacisku na wrażliwość są
+tylko one. Mniejszy zespół odwiedza prawie te same lokale co w planie domyślnym, ale jest ich mniej, bo wizyty obowiązkowe mają pierwszeństwo. Wynik zależy też od danych: w pięciu
+okresach symulacji wyprzedzenie pełnego systemu wynosiło od \SysDaysMin{} do \SysDaysMax{} dnia.
+
+\begin{table}[H]
+\centering\small
+\caption{Kontrole rutynowe w planie na 20.10.2026. Wagi: ryzyko / wrażliwość / zaległość.
+„Wspólne'' to lokale, które są też w planie domyślnym.}
+\label{tab:sens}
+\begin{tabularx}{\textwidth}{@{}Ycccc@{}}
+\toprule
+Założenie & Kontrole & Wspólne & Średnie ryzyko & Dzieci i opieka \\
+\midrule
+Domyślne (0,57 / 0,29 / 0,14) & 41 & 41 & 46\% & 24 \\
+Nacisk na ryzyko (0,78 / 0,11 / 0,11) & 41 & 15 & 56\% & 0 \\
+Nacisk na wrażliwość (0,22 / 0,67 / 0,11) & 41 & 20 & 34\% & 41 \\
+Bez równoważenia dzielnic & 41 & 32 & 48\% & 22 \\
+10 inspektorów zamiast 13 & 23 & 22 & 46\% & 15 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Interpretacja wyników}
+
+\textbf{Przykład działania.} 20 października 2026 roku system znalazł 7\,208 zaległych lokali i 37 wizyt
+obowiązkowych. Trzynastu inspektorów może wykonać 78 wizyt, więc na kontrole rutynowe zostało 41 miejsc.
+W rankingu dom opieki z ryzykiem 31\% ma priorytet 0,64, a restauracja z ryzykiem 43\% tylko 0,58, choć
+dłużej czeka na kontrolę. Zdecydowała wrażliwość klientów: uchybienia w domu opieki zagrażają osobom
+osłabionym. Przykład i tabelę~\ref{tab:sens} policzono na danych pobranych 6 grudnia 2026 roku, więc
+liczby mogą się nieco różnić od zrzutów ekranu.
+
+\textbf{Interpretacja.} Wariant W2 wykrywa ogół lokali z wynikiem negatywnym najwcześniej. Pełny system
+jest pod tym względem o 1,5 dnia słabszy, ale placówki dla dzieci i opieki zdrowotnej wykrywa o
+\DaysHiSys{} dnia wcześniej niż miasto, a W2 tylko o \DaysHiRisk{} dnia. W symulacji kontroli rutynowych skraca też dojazdy prawie o połowę. Ceną za krótsze trasy jest mniej równy
+rozkład wizyt między dzielnicami. Stosunek udziału we wczesnych wizytach do udziału w wynikach negatywnych
+(1 oznacza pełną proporcjonalność) po samym równoważeniu wynosi w grupach dochodu od \BurdenFairMin{} do
+\BurdenFairMax, a po ułożeniu tras od \BurdenSysMin{} do \BurdenSysMax, czyli nieco gorzej niż w kolejności
+miasta (od \BurdenCityMin{} do \BurdenCityMax). Mimo to rekomendujemy W4, bo celem z karty Z1 jest ochrona
+zwłaszcza dzieci i osób chorych.
+
+\pagebreak[4]
+\textbf{Ograniczenia i niepewność.}
+\begin{itemize}
+  \item Trafność modelu jest umiarkowana: około dwie trzecie lokali ocenionych jako najbardziej ryzykowne
+        przechodzi kontrolę. Dlatego ryzyko jest jednym z kryteriów, a plan zatwierdza człowiek.
+  \item Symulacja obejmuje tylko kontrole, które się odbyły.
+  \item Układanie tras osłabia równoważenie dzielnic, a dane o dochodzie są z lat 2008--2012.
+  \item Wagi AHP ustalił zespół projektowy, a terminy kontroli i czasy wizyt są założeniami. Przed
+        wdrożeniem trzeba je potwierdzić z pracownikami inspekcji i w przepisach.
+\end{itemize}
+
+\section{Wykorzystanie GenAI i odpowiedzialność zespołu}
+Przy tworzeniu prototypu i tego raportu korzystaliśmy z asystenta opartego na dużym modelu językowym (Claude,
+Anthropic). Pomagał w pisaniu kodu i redakcji tekstu. Wszystkie
+treści przejrzeliśmy, a podane liczby sprawdziliśmy z wynikami prototypu.
+
+Samodzielnie określiliśmy problem decyzyjny, wybór metod, kryteria oraz założenia. Za treść dokumentu
+i działanie prototypu odpowiada zespół.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{9}
+\bibitem{foodinsp} City of Chicago, \textit{Food Inspections}, Chicago Data Portal,
+  \url{https://data.cityofchicago.org/d/4ijn-s7e5}.
+\bibitem{areas} City of Chicago, \textit{Boundaries -- Community Areas},
+  \url{https://data.cityofchicago.org/d/igwz-8jzy}.
+\bibitem{socio} City of Chicago, \textit{Census Data -- Selected socioeconomic indicators,
+  2008--2012}, \url{https://data.cityofchicago.org/d/kn9c-c2s2}.
+\bibitem{cityeval} City of Chicago, \textit{Food Inspections Evaluation},
+  \url{https://github.com/Chicago/food-inspections-evaluation}.
+\bibitem{saaty} T. L. Saaty, \textit{The Analytic Hierarchy Process}, McGraw-Hill, 1980.
+\bibitem{platt} J.~Platt, \textit{Probabilistic Outputs for Support Vector Machines}, w: Advances
+  in Large Margin Classifiers, MIT Press, 1999.
+\bibitem{sklearn} F.~Pedregosa i in., \textit{Scikit-learn: Machine Learning in Python}, JMLR 12,
+  2011.
+\bibitem{ortools} L.~Perron, V.~Furnon, \textit{OR-Tools}, Google,
+  \url{https://developers.google.com/optimization}.
+\end{thebibliography}
+\endgroup
+
+\end{document}

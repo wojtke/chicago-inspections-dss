@@ -1,0 +1,16 @@
+<section id="choices">
+<h2>Wybory projektowe i ich cena</h2>
+<div class="row">
+<div class="col">
+<div class="choice"><h3>Gradient boosting z kalibracją</h3><p class="txt">Daje prawdopodobieństwo i radzi sobie z brakami danych.</p><p class="txt"><span style="color:#B4590F"><b>Cena:</b></span> AUC 0,626, na teście tyle samo co regresja logistyczna.</p></div>
+<div class="choice"><h3>OR-Tools</h3><p class="txt">Jednocześnie wybiera lokale i układa trasy przy limitach czasu.</p><p class="txt"><span style="color:#B4590F"><b>Cena:</b></span> dobry plan w sekundę, bez gwarancji, że najlepszy.</p></div>
+<div class="choice"><h3>Streamlit i SQLite</h3><p class="txt">Szybka budowa, baza w jednym pliku, bez serwera.</p><p class="txt"><span style="color:#B4590F"><b>Cena:</b></span> wystarczą na prototyp, nie dla całego urzędu.</p></div>
+</div>
+<div class="col">
+<div class="choice"><h3>AHP</h3><p class="txt">Trzy kryteria łatwo porównać parami, a sprzeczne oceny widać od razu.</p><p class="txt"><span style="color:#B4590F"><b>Cena:</b></span> domyślne wagi ustalił zespół, nie eksperci.</p></div>
+<div class="choice"><h3>Osobne przygotowanie danych i codzienna praca</h3><p class="txt">Dane i model można wymienić bez zmiany aplikacji.</p><p class="txt"><span style="color:#B4590F"><b>Cena:</b></span> model trzeba co pewien czas uczyć na nowo.</p></div>
+<div class="choice"><h3>Bez współrzędnych i dochodu w modelu</h3><p class="txt">Mogłyby pośrednio karać biedniejsze dzielnice.</p><p class="txt"><span style="color:#B4590F"><b>Cena:</b></span> model nie widzi różnic między okolicami.</p></div>
+</div>
+</div>
+<aside>Mówią: Piotr o modelu i cechach, Wojtek o AHP, trasach i architekturze. Możliwe pytanie: po co boosting, skoro regresja daje tyle samo? Na walidacji był lepszy (0,638 wobec 0,629), a na teście wynik jest taki sam, więc nie twierdzimy, że boosting jest wyraźnie lepszy. Możliwe pytanie: czy AUC 0,626 wystarcza? Wśród 10% lokali o najwyższym ryzyku wynik negatywny miało 35%, a wśród wszystkich 22%. To pomaga ustalić kolejność, ale nie wystarcza do automatycznej decyzji. Współrzędne odrzuciliśmy na walidacji: dawały tylko 0,007 AUC więcej, a wymagaliśmy ponad 0,01, bo mogą pośrednio wskazywać zamożność dzielnicy. Test tylko potwierdził ten wybór (0,610 ze współrzędnymi).</aside>
+</section>
