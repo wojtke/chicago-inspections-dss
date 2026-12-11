@@ -1,0 +1,79 @@
+% Standalone export of the process diagram from proces.tex (keep both in sync).
+% Page is cropped to the diagram (no standalone.cls in this TeX install).
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\definecolor{navy}{HTML}{1F4E79}
+\definecolor{accent}{HTML}{C9731E}
+\newsavebox\diagram
+\begin{document}
+\sbox\diagram{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  task/.style={draw=navy, fill=navy!6, rounded corners=3pt, align=center,
+               text width=2.1cm, minimum height=0.9cm, inner sep=3pt},
+  dec/.style={draw=accent, fill=accent!12, diamond, aspect=1.6, inner sep=1.5pt,
+              font=\footnotesize\bfseries},
+  start/.style={draw=navy, circle, minimum size=0.45cm, thick},
+  stop/.style={draw=navy, circle, minimum size=0.45cm, line width=1.6pt},
+  arr/.style={-{Stealth[length=2.2mm]}, navy, thick},
+  lab/.style={font=\scriptsize, text=black!70, align=center},
+]
+  % swimlanes: bottom/top/name
+  \foreach \a/\b/\name in {6.6/8.5/Otoczenie, 4.4/6.6/Kierownik, 2.0/4.4/Inspektor, 0/2.0/Rejestr} {
+    \draw[black!30] (0,\a) rectangle (17.4,\b);
+    \draw[black!30] (0.7,\a) -- (0.7,\b);
+    \node[rotate=90, font=\footnotesize\bfseries, text=black!70] at (0.35,{(\a+\b)/2}) {\name};
+  }
+
+  % Otoczenie
+  \node[start] (s1) at (2.4,7.55) {};
+  \node[lab, right=3pt of s1, align=left] {skarga, podejrzenie zatrucia,\\wniosek o~licencję};
+
+  % Kierownik
+  \node[start] (s2) at (3.4,5.5) {};
+  \node[lab, below=2pt of s2] {początek\\dnia pracy};
+  \node[task] (k1) at (5.3,5.5) {Przegląd kolejki i~dostępnych inspektorów};
+  \node[dec, fill=accent!40] (p1) at (7.7,5.5) {P1};
+  \node[lab, above=1pt of p1] {analizowany\\problem};
+  \node[task] (k2) at (10.1,5.5) {Plan dnia: lokale, kolejność, przydział};
+
+  % Inspektor
+  \node[task] (i1) at (10.1,3.1) {Wizyta i~kontrola w~lokalu};
+  \node[dec] (p3) at (12.6,3.1) {P3};
+  \node[task] (i2) at (14.9,3.1) {Protokół i~wpis wyniku};
+  \node[dec] (p2) at (12.6,4.0) {P2};
+
+  % Rejestr
+  \node[task, text width=2.6cm] (r1) at (2.6,1.15) {Kolejka kontroli: obowiązkowe i~zaległe rutynowe};
+  \node[task, text width=2.5cm] (r2) at (14.9,1.15) {Rejestr wyników\\(dane publiczne)};
+  \node[stop] (e) at (16.6,1.15) {};
+  \node[lab, below=2pt of e] {koniec\\dnia};
+
+  % flows
+  \draw[arr] (s1) -- (s1 |- r1.north);
+  \draw[arr] (r1.east) -- (5.3,1.15) -- node[lab, right, pos=0.45] {kolejka} (k1.south);
+  \draw[arr] (s2) -- (k1);
+  \draw[arr] (k1) -- (p1);
+  \draw[arr] (p1) -- (k2);
+  \draw[arr] (k2) -- node[lab, left] {plan} (i1);
+  \draw[arr] (i1) -- (p3);
+  \draw[arr] (p3) -- (i2);
+  \draw[arr, rounded corners=3pt] ([xshift=-5mm]i2.north) |- node[lab, above, pos=0.75] {kolejny lokal}
+        (p2.east);
+  \draw[arr, rounded corners=3pt] (p2.west) -| ([xshift=5mm]i1.north);
+  \draw[arr] (i2) -- node[lab, right] {wynik} (r2);
+  \draw[arr] (r2) -- (e);
+  \draw[arr, rounded corners=3pt] (r2.south) -- ++(0,-0.4) -| node[lab, above, pos=0.25]
+        {kontrola ponowna po wyniku negatywnym, termin następnej kontroli} (s1 |- r1.south);
+\end{tikzpicture}}
+\pdfhorigin=6pt \pdfvorigin=6pt
+\pdfpagewidth=\dimexpr\wd\diagram+12pt\relax
+\pdfpageheight=\dimexpr\ht\diagram+\dp\diagram+12pt\relax
+\shipout\box\diagram
+\end{document}

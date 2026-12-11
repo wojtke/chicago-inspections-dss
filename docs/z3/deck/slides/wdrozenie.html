@@ -1,0 +1,19 @@
+<section id="wdrozenie" class="plate">
+<img class="map" src="../maps/pilot.svg" alt="Mapa Chicago: przykładowy podział 77 obszarów na 40 pilotażowych, pracujących z systemem, i 37 kontrolnych, losowany w każdej grupie dochodu">
+<div class="text">
+<h2>Wdrożenie: pilotaż w losowo wybranych obszarach</h2>
+<p class="small" style="color:#14293D">Przykład: w każdej grupie dochodu losujemy ok. połowy obszarów (8 z 15 lub 16) do pracy z systemem, reszta po staremu. W praktyce losowalibyśmy całe rejony zespołów inspektorów, żeby trasy nie przecinały granic. Porównujemy wykryte uchybienia, kilometry i obciążenie dzielnic.</p>
+<div class="keyrow" style="margin-top:24px">
+<div class="key"><div class="sq" style="background:#45698A"></div><p>z systemem: 40 obszarów</p></div>
+<div class="key"><div class="sq" style="background:#FBFAF7; border:2px solid #9DA6B0"></div><p>kontrolne: 37</p></div>
+</div>
+<div style="display:flex; flex-direction:column; gap:14px; margin-top:36px">
+<p class="small"><b style="color:#14293D">Warunki:</b> dostęp do zgłoszeń 311 i rejestru kontroli, konta urzędu, serwerowa baza danych.</p>
+<p class="small"><b style="color:#14293D">Integracja:</b> zgłoszenia 311 i zlecenia licencyjne trafiają do systemu, wyniki z aplikacji do rejestru, wpisywane raz.</p>
+<p class="small"><b style="color:#14293D">Organizacja i role:</b> plan rano w systemie; kierownik zatwierdza, inspektorzy wpisują wyniki, analityk co kwartał ocenia model.</p>
+<p class="small"><b style="color:#14293D">Ryzyka:</b> brak zaufania (uzasadnienie każdej wizyty), starzenie się modelu (ocena na nowych danych), obciążenie dzielnic (stały audyt).</p>
+</div>
+</div>
+<p class="foot">Wdrożenie SWD</p>
+<aside>Mówi: Wojciech. Wdrożenie zaczynamy od pilotażu. Mapa to przykład: w każdej z pięciu grup dochodu losujemy połowę obszarów, które pracują z systemem; reszta pracuje po staremu, więc obie części są porównywalne pod względem dochodu. W praktyce losowalibyśmy całe rejony zespołów inspektorów, a nie pojedyncze obszary, żeby trasy z obu grup się nie mieszały. Porównujemy wykryte uchybienia na 100 kontroli, rzeczywiste kilometry i obciążenie dzielnic. Potrzebny jest bieżący dostęp do rejestru kontroli i zgłoszeń 311, logowanie kontami urzędu i serwerowa baza zamiast lokalnej SQLite. Zgłoszenia 311 trafiają do systemu, a wyniki z aplikacji do rejestru departamentu, żeby inspektor nie wpisywał ich dwa razy; w prototypie kolejkę odtwarzamy z kontroli obowiązkowych, które miasto wykonało. Organizacyjnie: plan powstaje rano w systemie i zatwierdza go kierownik, inspektorzy wpisują wyniki w aplikacji, a analityk co kwartał ocenia model i pilnuje audytu dzielnic. Główne ryzyka to zaufanie, starzenie się modelu i nadmierne obciążenie części dzielnic; ostatnie słowo zawsze ma kierownik.</aside>
+</section>

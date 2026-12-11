@@ -1,0 +1,11 @@
+<section id="architektura" class="content">
+<h2>Architektura: moduły i przepływ danych</h2>
+<img src="../fig/architektura.svg" alt="Architektura: konfiguracja miasta, dane, predykcja bez dochodu, preferencje, decyzja i interfejs; kierownik porównuje kryteria przez interfejs; baza zapisuje plany i wyniki, które wracają do historii lokali; moduł oceny odtwarza plany na danych historycznych" style="width:1400px; height:513px">
+<div class="cols c3" style="gap:48px; margin-top:32px">
+<div class="ruled"><p class="small"><b style="color:#14293D">Model umiarkowanie trafny.</b> Wśród 10% lokali o najwyższym ryzyku 35% nie przeszło kontroli, wobec 22% ogółem. Dlatego system rekomenduje, a nie decyduje.</p></div>
+<div class="ruled"><p class="small"><b style="color:#14293D">Przybliżony dzień pracy.</b> Czasy dojazdu i wizyty to założenia; symulacja obejmuje tylko kontrole, które się odbyły.</p></div>
+<div class="ruled"><p class="small"><b style="color:#14293D">Trasy a równe traktowanie.</b> Krótsze dojazdy częściowo osłabiają równoważenie dzielnic (następny slajd).</p></div>
+</div>
+<p class="foot">Uzasadnienie wyborów: architektura i kompromisy</p>
+<aside>Mówi: Wojciech. Rdzeń architektury z Zadania 1 został: dane, predykcja, preferencje, decyzja, baza i człowiek, który zatwierdza plan. Doszły: konfiguracja miasta w osobnym module, równoważenie dzielnic i osobny moduł oceny, który odtwarza plany na danych historycznych. Plan układamy raz rano i korzystamy tylko z otwartych danych miasta. Kompromisy mówimy wprost: trafność modelu jest umiarkowana, parametry dnia pracy to założenia do potwierdzenia z departamentem, a trasy i równoważenie dzielnic trochę się kłócą, co pokazuje następny slajd.</aside>
+</section>

@@ -1,0 +1,67 @@
+% Standalone export of a diagram from z2.tex (keep in sync). Build: pdflatex <file>.tex
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\definecolor{navy}{HTML}{1F4E79}
+\definecolor{accent}{HTML}{C9731E}
+\newsavebox\diagram
+\begin{document}
+\sbox\diagram{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  task/.style={draw=navy, fill=navy!6, rounded corners=3pt, align=center,
+               text width=2.4cm, minimum height=0.95cm, inner sep=3pt,
+               execute at begin node={\hyphenpenalty=10000}},
+  sys/.style={task, draw=accent, fill=accent!10},
+  dec/.style={draw=navy, line width=1pt, fill=white, diamond, aspect=1.6, inner sep=1.5pt,
+              font=\footnotesize\bfseries},
+  start/.style={draw=navy, circle, minimum size=0.45cm, thick},
+  stop/.style={draw=navy, circle, minimum size=0.45cm, line width=1.6pt},
+  arr/.style={-{Stealth[length=2.2mm]}, navy, thick},
+  lab/.style={font=\scriptsize, text=black!70, align=center},
+]
+  \foreach \a/\b/\name in {4.4/6.8/Kierownik, 2.0/4.4/SWD, 0/2.0/Inspektor} {
+    \draw[black!30] (0,\a) rectangle (17,\b);
+    \draw[black!30] (0.7,\a) -- (0.7,\b);
+    \node[rotate=90, font=\footnotesize\bfseries, text=black!70] at (0.35,{(\a+\b)/2}) {\name};
+  }
+  % SWD
+  \node[sys] (d1) at (2.5,3.2) {Dane miasta i~wyniki: kolejka, lokale zaległe};
+  \node[sys] (d2) at (5.4,3.2) {Ryzyko i~priorytet (model, AHP)};
+  \node[sys] (d3) at (8.3,3.2) {Propozycja planu i~tras, uzasadnienia};
+  \node[sys] (d4) at (14.6,3.2) {Aktualizacja historii i~terminów};
+  % Kierownik
+  \node[start] (s) at (2.5,5.6) {};
+  \node[lab, right=3pt of s, align=left] {początek\\dnia pracy};
+  \node[task] (k1) at (8.3,5.6) {Przegląd planu, korekty, wagi};
+  \node[dec] (p1) at (10.7,5.6) {P1};
+  \node[lab, above=1pt of p1] {zatwierdzenie};
+  % Inspektor
+  \node[task] (i1) at (10.7,1.0) {Wizyty według trasy};
+  \node[dec] (p3) at (12.8,1.0) {P3};
+  \node[task] (i2) at (14.6,1.0) {Wpis wyniku};
+  \node[stop] (e) at (16.4,3.2) {};
+  % flows
+  \draw[arr] (s) -- (d1);
+  \draw[arr] (d1) -- (d2);
+  \draw[arr] (d2) -- (d3);
+  \draw[arr] (d3) -- node[lab, right] {propozycja} (k1);
+  \draw[arr, rounded corners=3pt] (k1.west) -| node[lab, left, pos=0.75] {zmiany\\kierownika} (d2.north);
+  \draw[arr] (k1) -- (p1);
+  \draw[arr] (p1) -- node[lab, right, pos=0.3] {plan} (i1);
+  \draw[arr] (i1) -- (p3);
+  \draw[arr] (p3) -- (i2);
+  \draw[arr] (i2) -- node[lab, right] {wynik} (d4);
+  \draw[arr] (d4) -- (e);
+  \draw[arr, dashed, rounded corners=3pt] (d4.south) -- ++(0,-0.35) -| node[lab, above, pos=0.1] {kolejny dzień} ([xshift=-6mm]d1.south);
+\end{tikzpicture}}
+\pdfhorigin=6pt \pdfvorigin=6pt
+\pdfpagewidth=\dimexpr\wd\diagram+12pt\relax
+\pdfpageheight=\dimexpr\ht\diagram+\dp\diagram+12pt\relax
+\shipout\box\diagram
+\end{document}

@@ -1,0 +1,26 @@
+<section id="przypadek" class="plate">
+<img class="map" src="../maps/routes.svg" alt="Mapa Chicago: plan na 20 października 2026, schematyczne trasy 13 inspektorów z wizytami obowiązkowymi i rutynowymi">
+<p class="lbl c lake" style="left:738px; top:271px; width:260px">Jezioro Michigan</p>
+<p class="lbl c" style="left:71px; top:245px; width:160px">O'Hare</p>
+<p class="lbl" style="left:730px; top:410px; width:120px">Loop</p>
+<div class="text">
+<h2>Przypadek: wtorek, 20 października 2026</h2>
+<p>13 inspektorów, każdy do 6 wizyt w 8 godzin. Najpierw 24 wizyty obowiązkowe, potem wybór spośród 7&nbsp;481 lokali z zaległą kontrolą.</p>
+<h3 style="margin-top:32px">Kryteria i domyślne wagi (AHP)</h3>
+<table class="data compact">
+<tr><th style="width:36%">Kryterium</th><th style="width:50%">Pomiar</th><th style="width:14%; text-align:right">Waga</th></tr>
+<tr><td>Ryzyko</td><td>prawdopodobieństwo z modelu</td><td style="text-align:right">0,57</td></tr>
+<tr><td>Wrażliwość klientów</td><td>grupa lokalu, od 0,18 do 1,00</td><td style="text-align:right">0,29</td></tr>
+<tr><td>Zaległość</td><td>dni od ostatniej kontroli</td><td style="text-align:right">0,14</td></tr>
+</table>
+<p style="margin-top:24px"><b>Plan:</b> 78 wizyt, w tym 54 rutynowe, ok. 130 km dojazdu.</p>
+<div class="keyrow" style="margin-top:20px">
+<div class="key"><div class="dot red"></div><p>wizyta obowiązkowa</p></div>
+<div class="key"><div class="dot blue"></div><p>rutynowa: dzieci i opieka</p></div>
+<div class="key"><div class="dot ring"></div><p>rutynowa: inny lokal</p></div>
+</div>
+<p class="small" style="margin-top:12px">Linie: kolejność wizyt, schemat, nie ulice.</p>
+</div>
+<p class="foot">Demonstracja: przypadek decyzyjny</p>
+<aside>Mówi: Wojciech. Pokazujemy jeden konkretny dzień z danych miasta: 20 października 2026, zespół 13 inspektorów, 24 wizyty obowiązkowe i ponad 7 tysięcy lokali zaległych. Kryteria i wagi są domyślne: porównania autorów 2, 4 i 2 w skali Saaty’ego (CR = 0,00), wagi grup lokali z drugiej macierzy AHP (CR = 0,01). Kierownik może je zmienić; aplikacja nie zapisze niespójnych porównań (CR co najmniej 0,1). Wynik na mapie: 78 wizyt, w tym 54 rutynowe; linie są schematyczne, w metryce miejskiej, którą liczymy dojazd. Kilometry to przybliżenie: odległość miejska przy 20 km/h, trasy otwarte, bez dojazdu z biura.</aside>
+</section>

@@ -11,7 +11,7 @@ models/*
 results/*
 var/*
 
-# LaTeX build files of the technical report.
-docs/tech-report/*.aux
-docs/tech-report/*.log
-docs/tech-report/*.out
+# LaTeX build files of the reports.
+docs/**/*.aux
+docs/**/*.log
+docs/**/*.out

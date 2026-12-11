@@ -1,0 +1,434 @@
+{
+ "landmarks": {
+  "ohare": [
+   151,
+   160
+  ],
+  "loop": [
+   691,
+   409
+  ],
+  "midway": [
+   451,
+   663
+  ],
+  "lake": [
+   868,
+   288
+  ]
+ },
+ "day": {
+  "due": 7481,
+  "due_vulnerable": 972,
+  "requests": 24,
+  "stops": 78,
+  "routine": 54,
+  "km": 129.6,
+  "unassigned": 0,
+  "inspectors": 13,
+  "routine_vulnerable": 27
+ },
+ "zoom": {
+  "inspector": 1,
+  "size": [
+   960,
+   1080
+  ],
+  "stops": [
+   {
+    "seq": 1,
+    "x": 110,
+    "y": 824,
+    "eta": "08:00",
+    "kind": "rutynowa",
+    "name": "ARCHER HEIGHTS HEALTHCARE LLC",
+    "facility_type": "Long Term Care",
+    "group": "healthcare",
+    "p_fail": 0.487,
+    "priority": 0.756,
+    "why": "szansa niezaliczenia 49%, szpitale i opieka, 305 dni od ostatniej kontroli",
+    "km_from_prev": 0.0
+   },
+   {
+    "seq": 2,
+    "x": 229,
+    "y": 328,
+    "eta": "09:02",
+    "kind": "zgłoszenie",
+    "name": "BOSSMAN MARKET & FAST FOOD",
+    "facility_type": "Grocery Store",
+    "group": "retail",
+    "p_fail": null,
+    "priority": null,
+    "why": "ponowna kontrola po skardze",
+    "km_from_prev": 5.8
+   },
+   {
+    "seq": 3,
+    "x": 350,
+    "y": 276,
+    "eta": "09:52",
+    "kind": "rutynowa",
+    "name": "ANTON DVORAK ELEMENTARY",
+    "facility_type": "School",
+    "group": "children",
+    "p_fail": 0.429,
+    "priority": 0.689,
+    "why": "szansa niezaliczenia 43%, dzieci (szkoły, żłobki), 273 dni od ostatniej kontroli",
+    "km_from_prev": 1.6
+   },
+   {
+    "seq": 4,
+    "x": 583,
+    "y": 357,
+    "eta": "10:46",
+    "kind": "rutynowa",
+    "name": "GREAT BUFFET",
+    "facility_type": "Restaurant",
+    "group": "restaurant",
+    "p_fail": 0.524,
+    "priority": 0.648,
+    "why": "szansa niezaliczenia 52%, 636 dni od ostatniej kontroli, 23 kontrole po skargach",
+    "km_from_prev": 3.0
+   },
+   {
+    "seq": 5,
+    "x": 850,
+    "y": 374,
+    "eta": "11:39",
+    "kind": "zgłoszenie",
+    "name": "LATIN ROOTS INC",
+    "facility_type": "Unknown",
+    "group": "other",
+    "p_fail": null,
+    "priority": null,
+    "why": "kontrola licencyjna",
+    "km_from_prev": 2.7
+   },
+   {
+    "seq": 6,
+    "x": 850,
+    "y": 374,
+    "eta": "12:24",
+    "kind": "zgłoszenie",
+    "name": "ANGELITA'S TACO TRUCK  INC.",
+    "facility_type": "Mobile Food Preparer",
+    "group": "other",
+    "p_fail": null,
+    "priority": null,
+    "why": "ponowna kontrola licencyjna",
+    "km_from_prev": 0.0
+   }
+  ],
+  "labels": [
+   {
+    "text": "Cicero Ave",
+    "kind": "street_ns",
+    "x": 100,
+    "y": 0
+   },
+   {
+    "text": "Pulaski Rd",
+    "kind": "street_ns",
+    "x": 271,
+    "y": 0
+   },
+   {
+    "text": "Kedzie Ave",
+    "kind": "street_ns",
+    "x": 441,
+    "y": 0
+   },
+   {
+    "text": "Western Ave",
+    "kind": "street_ns",
+    "x": 611,
+    "y": 0
+   },
+   {
+    "text": "Ashland Ave",
+    "kind": "street_ns",
+    "x": 781,
+    "y": 0
+   },
+   {
+    "text": "Halsted St",
+    "kind": "street_ns",
+    "x": 952,
+    "y": 0
+   },
+   {
+    "text": "55th St",
+    "kind": "street_ew",
+    "x": 0,
+    "y": 1028
+   },
+   {
+    "text": "47th St",
+    "kind": "street_ew",
+    "x": 0,
+    "y": 858
+   },
+   {
+    "text": "Pershing Rd",
+    "kind": "street_ew",
+    "x": 0,
+    "y": 687
+   },
+   {
+    "text": "31st St",
+    "kind": "street_ew",
+    "x": 0,
+    "y": 517
+   },
+   {
+    "text": "Cermak Rd",
+    "kind": "street_ew",
+    "x": 0,
+    "y": 347
+   },
+   {
+    "text": "Roosevelt Rd",
+    "kind": "street_ew",
+    "x": 0,
+    "y": 177
+   },
+   {
+    "text": "Austin",
+    "kind": "area",
+    "x": 71,
+    "y": 99,
+    "has_stop": false
+   },
+   {
+    "text": "West Garfield Park",
+    "kind": "area",
+    "x": 225,
+    "y": 81,
+    "has_stop": false
+   },
+   {
+    "text": "East Garfield Park",
+    "kind": "area",
+    "x": 436,
+    "y": 78,
+    "has_stop": false
+   },
+   {
+    "text": "Near West Side",
+    "kind": "area",
+    "x": 763,
+    "y": 140,
+    "has_stop": false
+   },
+   {
+    "text": "North Lawndale",
+    "kind": "area",
+    "x": 366,
+    "y": 282,
+    "has_stop": true
+   },
+   {
+    "text": "South Lawndale",
+    "kind": "area",
+    "x": 372,
+    "y": 520,
+    "has_stop": true
+   },
+   {
+    "text": "Lower West Side",
+    "kind": "area",
+    "x": 739,
+    "y": 408,
+    "has_stop": true
+   },
+   {
+    "text": "Garfield Ridge",
+    "kind": "area",
+    "x": 89,
+    "y": 892,
+    "has_stop": true
+   },
+   {
+    "text": "Archer Heights",
+    "kind": "area",
+    "x": 259,
+    "y": 837,
+    "has_stop": false
+   },
+   {
+    "text": "Brighton Park",
+    "kind": "area",
+    "x": 495,
+    "y": 737,
+    "has_stop": false
+   },
+   {
+    "text": "Mckinley Park",
+    "kind": "area",
+    "x": 731,
+    "y": 602,
+    "has_stop": false
+   },
+   {
+    "text": "Bridgeport",
+    "kind": "area",
+    "x": 888,
+    "y": 538,
+    "has_stop": false
+   },
+   {
+    "text": "New City",
+    "kind": "area",
+    "x": 795,
+    "y": 863,
+    "has_stop": false
+   },
+   {
+    "text": "West Elsdon",
+    "kind": "area",
+    "x": 305,
+    "y": 987,
+    "has_stop": false
+   },
+   {
+    "text": "Gage Park",
+    "kind": "area",
+    "x": 519,
+    "y": 995,
+    "has_stop": false
+   },
+   {
+    "text": "West Englewood",
+    "kind": "area",
+    "x": 777,
+    "y": 1056,
+    "has_stop": false
+   }
+  ],
+  "px_per_km": 105.8
+ },
+ "income": {
+  "burden": {
+   "actual": [
+    0.9,
+    0.92,
+    1.17,
+    1.22,
+    0.99
+   ],
+   "ahp": [
+    1.08,
+    1.23,
+    1.35,
+    1.08,
+    0.83
+   ],
+   "ahp_fair": [
+    0.95,
+    1.11,
+    1.18,
+    1.16,
+    0.93
+   ],
+   "random": [
+    0.91,
+    1.0,
+    1.11,
+    1.25,
+    0.97
+   ],
+   "risk": [
+    1.04,
+    1.26,
+    1.29,
+    1.06,
+    0.85
+   ],
+   "system": [
+    1.01,
+    1.19,
+    1.29,
+    1.1,
+    0.87
+   ]
+  },
+  "areas_per_quintile": [
+   16,
+   15,
+   15,
+   15,
+   16
+  ]
+ },
+ "pilot": {
+  "system": 40,
+  "control": 37
+ },
+ "weights": {
+  "window": "2025-09-01",
+  "first_days": 5,
+  "risk": {
+   "profile": "tylko ryzyko",
+   "places": 90,
+   "vulnerable": 12,
+   "days_sooner": 6.5,
+   "vulnerable_days_sooner": 5.8,
+   "weights": {
+    "risk": 1.0,
+    "vulnerability": 0.0,
+    "overdue": 0.0
+   }
+  },
+  "default": {
+   "profile": "domyślne (AHP)",
+   "places": 90,
+   "vulnerable": 63,
+   "days_sooner": 4.9,
+   "vulnerable_days_sooner": 23.7,
+   "weights": {
+    "risk": 0.5714285714285716,
+    "vulnerability": 0.28571428571428564,
+    "overdue": 0.14285714285714285
+   }
+  },
+  "vulnerability": {
+   "profile": "wrażliwość najważniejsza",
+   "places": 90,
+   "vulnerable": 90,
+   "days_sooner": 3.9,
+   "vulnerable_days_sooner": 26.3,
+   "weights": {
+    "risk": 0.28571428571428564,
+    "vulnerability": 0.5714285714285716,
+    "overdue": 0.14285714285714285
+   }
+  },
+  "size": [
+   1664,
+   440
+  ],
+  "gap": 48
+ },
+ "value": {
+  "window": "2025-09-01",
+  "first_days": 14,
+  "capacity_first_days": 253,
+  "window_fails": 269,
+  "city": {
+   "visits": 253,
+   "fails": 56,
+   "fails_vulnerable": 18
+  },
+  "system": {
+   "visits": 253,
+   "fails": 63,
+   "fails_vulnerable": 41
+  },
+  "size": [
+   1000,
+   540
+  ],
+  "gap": 40
+ }
+}

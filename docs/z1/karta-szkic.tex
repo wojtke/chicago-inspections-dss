@@ -1,0 +1,90 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{enumitem}
+\setlist{itemsep=0.1em, topsep=0.2em}
+\pagestyle{plain}
+
+\begin{document}
+
+{\large\bfseries Z1 -- Karta problemu decyzyjnego (wersja robocza)}\\
+Planowanie kontroli sanitarnych w Chicago\\
+Wojciech Jasiński, Piotr Iśtok, 19.11.2026
+
+\subsection*{1. Decyzja i decydent}
+\begin{itemize}
+  \item Decydent: kierownik zespołu inspektorów sanitarnych (Chicago Department of Public Health).
+  \item Interesariusze: inspektorzy, kierownictwo departamentu, mieszkańcy i klienci lokali,
+        właściciele lokali.
+  \item Pytanie decyzyjne: które lokale skontrolować danego dnia i w jakiej kolejności, żeby jak
+        najwcześniej wykryć te z poważnymi uchybieniami?
+  \item Zakres: plan jednego dnia (wybór lokali, przydział do inspektorów, kolejność). Bez sankcji
+        i przebiegu samej kontroli.
+  \item Ograniczenia: liczba inspektorów, czas pracy (kilka wizyt dziennie na osobę), wizyty
+        obowiązkowe (skargi, licencje, kontrole ponowne) mają pierwszeństwo, wymagana częstotliwość
+        kontroli.
+\end{itemize}
+
+\subsection*{2. Uzasadnienie}
+\begin{itemize}
+  \item Dla kierownika: gotowa propozycja planu zamiast ręcznego wybierania spośród tysięcy
+        zaległych lokali.
+  \item Biznesowo: ten sam zespół, lepsza kolejność, więc szybsze wykrywanie zagrożeń.
+  \item Inne: zdrowie publiczne, przejrzystość decyzji, równe traktowanie dzielnic.
+\end{itemize}
+
+\subsection*{3. Warianty decyzji}
+\begin{itemize}
+  \item W0: kolejność, jaką stosowało miasto (punkt odniesienia).
+  \item W1: tylko ryzyko z modelu.
+  \item W2: ryzyko i skutki dla klientów (AHP).
+  \item W3: W2 z ograniczeniami i trasami inspektorów.
+\end{itemize}
+
+\subsection*{4. Kryteria i preferencje}
+\begin{itemize}
+  \item ryzyko wyniku negatywnego (max): prawdopodobieństwo z modelu;
+  \item wrażliwość klientów (max): typ lokalu, np. szkoła i szpital przed barem;
+  \item zaległość kontroli (max): czas od terminu kontroli;
+  \item dojazd (min): kilometry na wizytę;
+  \item równe traktowanie dzielnic: porównanie obciążenia między dzielnicami.
+\end{itemize}
+Wagi kryteriów ustalamy metodą AHP, kierownik może je zmienić. Plan oceniamy tym, o ile dni
+wcześniej niż przy W0 wykrywamy lokale z wynikiem negatywnym (symulacja na danych historycznych).
+
+\subsection*{5. Dane i niepewność}
+\begin{itemize}
+  \item Źródło: Chicago Food Inspections z portalu otwartych danych miasta (ok. 300 tys. kontroli
+        od 2010 r.), do tego granice dzielnic i dochód mieszkańców.
+  \item Niepewność: wynik kontroli nieznany przed wizytą (model daje tylko prawdopodobieństwo),
+        skargi przychodzą na bieżąco, lokal może być zamknięty, wyniki mamy tylko dla
+        skontrolowanych lokali.
+  \item Przykład: bar z wyższym ryzykiem i stołówka szpitalna z niższym. Sama predykcja wskaże
+        bar, po uwzględnieniu skutków może wygrać stołówka.
+\end{itemize}
+
+\subsection*{6. Szkic rozwiązania}
+\begin{center}
+dane miasta $\rightarrow$ model ryzyka $\rightarrow$ priorytet (AHP) $\rightarrow$ plan dnia
+$\rightarrow$ kierownik zatwierdza $\rightarrow$ inspektorzy\\[0.2em]
+\small(wyniki kontroli wracają do danych)
+\end{center}
+Plan zawsze zatwierdza człowiek.
+
+\subsection*{7. Założenia prototypu}
+\begin{itemize}
+  \item Demo: aplikacja webowa na danych historycznych. Wybieramy dzień z przeszłości i system
+        układa plan na ten dzień.
+  \item Uproszczenia: dojazdy liczone w przybliżeniu, wagi AHP ustalamy sami.
+  \item Podział pracy: Piotr -- model i ocena wariantów; Wojtek -- moduł decyzyjny i aplikacja.
+\end{itemize}
+
+\subsection*{8. GenAI}
+Korzystamy z asystenta AI (Claude) przy redakcji tekstu. Treść i decyzje są nasze, wszystko
+sprawdzamy sami.
+
+\end{document}

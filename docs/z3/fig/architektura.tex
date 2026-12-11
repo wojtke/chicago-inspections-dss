@@ -1,0 +1,51 @@
+% Architecture diagram for the Z3 slides (same content as docs/z2/fig/architektura.tex, deck colours,
+% sans-serif, larger type). Build: pdflatex architektura.tex && pdftocairo -svg architektura.pdf architektura.svg
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{14293D}
+\definecolor{lake}{HTML}{BFE0F1}
+\definecolor{muted}{HTML}{4A5D70}
+\newsavebox\diagram
+\begin{document}
+\sbox\diagram{%
+\begin{tikzpicture}[
+  box/.style={draw=ink, line width=0.7pt, fill=white, align=center, font=\small, text=ink,
+              execute at begin node={\hyphenpenalty=10000},
+              minimum height=1.6cm, text width=2.15cm, inner sep=4pt},
+  hum/.style={box, fill=lake},
+  arr/.style={-{Stealth[length=2.2mm]}, ink, line width=0.8pt}, node distance=0.42cm,
+  lab/.style={font=\footnotesize, text=muted, align=center}]
+  \node[box, text width=2.4cm] (cfg) {\textbf{Konfiguracja miasta}};
+  \node[box, right=of cfg] (data) {\textbf{Dane}\\kontrole, dzielnice, dochód};
+  \node[box, right=of data] (pred) {\textbf{Predykcja}\\ryzyko wyniku negatywnego, bez dochodu};
+  \node[box, right=of pred] (pref) {\textbf{Preferencje}\\wagi kryteriów (AHP)};
+  \node[box, right=of pref] (dec) {\textbf{Decyzja}\\kolejka, ranking, trasy};
+  \node[box, right=of dec] (ui) {\textbf{Interfejs}\\kierownik i~inspektor};
+  \node[box, below=1.3cm of pref] (eval) {\textbf{Ocena}\\symulacja, audyt};
+  \node[box, below=1.3cm of dec] (db) {\textbf{Baza}\\plany, wyniki, zespół};
+  \node[hum, below=1.3cm of ui] (people) {\textbf{Ludzie}\\zatwierdzenie, wyniki};
+  \draw[arr] (cfg) -- (data);
+  \draw[arr] (data) -- (pred);
+  \draw[arr] (pred) -- (pref);
+  \draw[arr] (pref) -- (dec);
+  \draw[arr] (dec) -- (ui);
+  \draw[arr, {Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}] (ui) -- node[lab, right] {plan,\\decyzje} (people);
+  \draw[arr] (ui.south west) -- node[lab, right, pos=0.5] {zapis} (db.north east);
+  \draw[arr] (db.north) -- node[lab, right, inner sep=1pt] {zespół} (dec.south);
+  \draw[arr] (pred.south) |- (eval.west);
+  \draw[arr] (dec.south west) -- node[lab, left, pos=0.5] {plany} (eval.north east);
+  \draw[arr, rounded corners=4pt] (db.south) -- ++(0,-0.5) -| node[lab, above, pos=0.25] {wyniki wizyt do historii lokali} (data.south);
+  \draw[arr, rounded corners=4pt] (ui.north) -- ++(0,0.5) -| node[lab, above, pos=0.25] {porównania kierownika} (pref.north);
+\end{tikzpicture}}
+\pdfhorigin=4pt \pdfvorigin=4pt
+\pdfpagewidth=\dimexpr\wd\diagram+8pt\relax
+\pdfpageheight=\dimexpr\ht\diagram+\dp\diagram+8pt\relax
+\shipout\box\diagram
+\end{document}

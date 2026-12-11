@@ -1,0 +1,13 @@
+<section id="wybory" class="content">
+<h2>Każda część problemu ma swoją metodę</h2>
+<table class="data">
+<tr><th style="width:22%">Część problemu</th><th style="width:25%">Metoda</th><th style="width:37%">Dlaczego</th><th style="width:16%">Narzędzie</th></tr>
+<tr><td>Niepewny wynik kontroli</td><td>gradient boosting z kalibracją</td><td>radzi sobie z brakami i nieliniowościami; lepszy na walidacji niż regresja logistyczna</td><td>scikit-learn</td></tr>
+<tr><td>Preferencje kierownika</td><td>AHP</td><td>porównania parami i kontrola spójności ocen</td><td>NumPy</td></tr>
+<tr><td>Plan dnia</td><td>trasy z nagrodami (VRP)</td><td>wybiera lokale i kolejność przy limicie czasu pracy</td><td>OR-Tools</td></tr>
+<tr><td>Równe traktowanie dzielnic</td><td>równoważenie rankingu</td><td>wczesne wizyty proporcjonalnie do oczekiwanych wyników negatywnych</td><td>NumPy</td></tr>
+</table>
+<p style="margin-top:36px">Całość w Pythonie: interfejs Streamlit z mapą (pydeck), plany i wyniki w bazie SQLite, bez osobnego serwera.</p>
+<p class="foot">Uzasadnienie wyborów: metody i narzędzia</p>
+<aside>Mówi: Piotr (Wojciech uzupełnia o AHP i trasy). Problem ma cztery elementy: niepewność wyniku, preferencje decydenta, ograniczenia planu i równe traktowanie dzielnic, więc system jest hybrydowy. Model daje prawdopodobieństwo (gradient boosting wybraliśmy na walidacji 2024; na teście 2025–2026 oba modele mają AUC 0,626), AHP zamienia porównania kierownika na wagi i sprawdza ich spójność, a solver tras wybiera lokale i kolejność w limicie 6 wizyt i 8 godzin. Narzędzia: gotowe, sprawdzone biblioteki w jednym języku; własna heurystyka tras wymagałaby dużo pracy.</aside>
+</section>

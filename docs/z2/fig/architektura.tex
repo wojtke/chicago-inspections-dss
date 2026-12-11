@@ -1,0 +1,48 @@
+% Standalone export of a diagram from z2.tex (keep in sync). Build: pdflatex <file>.tex
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\definecolor{navy}{HTML}{1F4E79}
+\definecolor{accent}{HTML}{C9731E}
+\newsavebox\diagram
+\begin{document}
+\sbox\diagram{%
+\begin{tikzpicture}[
+  box/.style={draw=navy, fill=navy!6, rounded corners=2pt, align=center, font=\footnotesize,
+              execute at begin node={\hyphenpenalty=10000},
+              minimum height=1.35cm, text width=1.9cm, inner sep=3pt},
+  hum/.style={box, draw=accent, fill=accent!10},
+  arr/.style={-{Stealth[length=2mm]}, navy, thick}, node distance=0.3cm,
+  lab/.style={font=\scriptsize, text=black!70, align=center}]
+  \node[box, text width=2.25cm] (cfg) {\textbf{Konfiguracja miasta}};
+  \node[box, right=of cfg] (data) {\textbf{Dane}\\kontrole, dzielnice, dochód};
+  \node[box, right=of data] (pred) {\textbf{Predykcja}\\ryzyko wyniku negatywnego};
+  \node[box, right=of pred] (pref) {\textbf{Preferencje}\\wagi kryteriów (AHP)};
+  \node[box, right=of pref] (dec) {\textbf{Decyzja}\\kolejka, ranking, trasy};
+  \node[box, right=of dec] (ui) {\textbf{Interfejs}\\kierownik i~inspektor};
+  \node[box, below=1.1cm of pref] (eval) {\textbf{Ocena}\\symulacja, audyt};
+  \node[box, below=1.1cm of dec] (db) {\textbf{Baza}\\plany, wyniki, zespół};
+  \node[hum, below=1.1cm of ui] (people) {\textbf{Ludzie}\\zatwierdzenie, wyniki};
+  \draw[arr] (cfg) -- (data);
+  \draw[arr] (data) -- (pred);
+  \draw[arr] (pred) -- (pref);
+  \draw[arr] (pref) -- (dec);
+  \draw[arr] (dec) -- (ui);
+  \draw[arr, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (ui) -- node[lab, right] {plan, decyzje} (people);
+  \draw[arr] (ui.south west) -- node[lab, right, pos=0.5] {zapis} (db.north east);
+  \draw[arr] (db.north) -- node[lab, right, inner sep=1pt] {zespół} (dec.south);
+  \draw[arr] (pred.south) |- (eval.west);
+  \draw[arr] (dec.south west) -- node[lab, left, pos=0.5] {plany} (eval.north east);
+  \draw[arr, rounded corners=4pt] (db.south) -- ++(0,-0.45) -| node[lab, above, pos=0.25] {wyniki wizyt do historii lokali} (data.south);
+  \draw[arr, rounded corners=4pt] (ui.north) -- ++(0,0.45) -| node[lab, above, pos=0.25] {porównania kierownika} (pref.north);
+\end{tikzpicture}}
+\pdfhorigin=6pt \pdfvorigin=6pt
+\pdfpagewidth=\dimexpr\wd\diagram+12pt\relax
+\pdfpageheight=\dimexpr\ht\diagram+\dp\diagram+12pt\relax
+\shipout\box\diagram
+\end{document}

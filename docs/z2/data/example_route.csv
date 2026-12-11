@@ -1,0 +1,7 @@
+seq,eta,kind,name,facility_type,p_fail,priority,why,km_from_prev
+1,08:00,rutynowa,ARCHER HEIGHTS HEALTHCARE LLC,Long Term Care,0.48700557409268763,0.7557529236921025,"szansa niezaliczenia 49%, szpitale i opieka, 305 dni od ostatniej kontroli",0.0
+2,09:02,zgłoszenie,BOSSMAN MARKET & FAST FOOD,Grocery Store,,,ponowna kontrola po skardze,5.8
+3,09:52,rutynowa,ANTON DVORAK ELEMENTARY,School,0.4288593472222035,0.6887466072542318,"szansa niezaliczenia 43%, dzieci (szkoły, żłobki), 273 dni od ostatniej kontroli",1.6
+4,10:46,rutynowa,GREAT BUFFET,Restaurant,0.5237885607798998,0.6479193165835242,"szansa niezaliczenia 52%, 636 dni od ostatniej kontroli, 23 kontrole po skargach",3.0
+5,11:39,zgłoszenie,LATIN ROOTS INC,Unknown,,,kontrola licencyjna,2.7
+6,12:24,zgłoszenie,ANGELITA'S TACO TRUCK  INC.,Mobile Food Preparer,,,ponowna kontrola licencyjna,0.0

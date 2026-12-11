@@ -1,0 +1,368 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{parskip}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{hyperref}
+
+\input{../tech-report/data/numbers.tex}
+
+\newcommand{\coursename}{Systemy wspomagania decyzji}
+\newcommand{\projecttitle}{Planowanie kontroli sanitarnych w~Chicago}
+\newcommand{\projectsubtitle}{Zadanie 1: Karta problemu decyzyjnego}
+\newcommand{\authorone}{Wojciech Jasiński}
+\newcommand{\authortwo}{Piotr Iśtok}
+\newcommand{\lecturer}{dr inż. Grzegorz Kunikowski}
+\newcommand{\projectdate}{Warszawa, wersja robocza 19.11.2026}
+
+\setlist{itemsep=0.1em, parsep=0pt, topsep=0.3em, partopsep=0pt}
+\setlength{\parskip}{0.45em plus 0.1em}
+\captionsetup[table]{skip=4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{navy}{HTML}{1F4E79}
+\definecolor{accent}{HTML}{C9731E}
+\hypersetup{colorlinks, linkcolor=navy, urlcolor=navy, citecolor=navy}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \includegraphics[width=0.75\textwidth]{../tech-report/politechnika.png}\par
+  \vspace{2.5cm}
+  {\large \coursename\par}
+  \vspace{1.5cm}
+  {\LARGE\bfseries \projecttitle\par}
+  \vspace{0.5cm}
+  {\Large \projectsubtitle\par}
+  \vspace{2.5cm}
+  {\large Autorzy\par}
+  \vspace{0.3cm}
+  {\large \authorone\par}
+  \vspace{0.1cm}
+  {\large \authortwo\par}
+  \vspace{1cm}
+  {\large Prowadzący\par}
+  \vspace{0.3cm}
+  {\large \lecturer\par}
+  \vfill
+  {\large \projectdate\par}
+\end{titlepage}
+
+% =============================================================================================
+\section{Decyzja i decydent}
+
+Departament Zdrowia Publicznego Chicago (program \textit{Food Protection}) kontroluje lokale
+gastronomiczne: restauracje, sklepy spożywcze, stołówki szkolne, kuchnie szpitali i domów
+opieki. W otwartych danych miasta z lat \FirstYear--2026 jest \NInspections{} kontroli
+\NPlaces{} lokali. W latach 2025--2026 \MandatoryShare\% kontroli było obowiązkowych (skargi,
+licencje, kontrole ponowne). Na kontrole rutynowe zostaje około \RoutinePerDay{} wizyt dziennie,
+a lokali z zaległą kontrolą rutynową było \DueRef{} (stan na \RefDay). Inspektorów jest za mało,
+by odwiedzać wszystkie lokale na czas, więc codziennie trzeba wybrać, które skontrolować najpierw.
+
+\textbf{Kluczowe pytanie decyzyjne.} \emph{Które lokale skontrolować danego dnia, który inspektor
+je odwiedzi i w jakiej kolejności, aby jak najwcześniej wykryć lokale z poważnymi uchybieniami,
+zwłaszcza te, w których jedzą dzieci i osoby chore, przy obecnym zespole i po wykonaniu wizyt
+obowiązkowych?}
+
+\begin{table}[ht]
+\centering\small
+\caption{Role w procesie decyzyjnym.}
+\label{tab:roles}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}X@{}}
+\toprule
+Decydent & \textbf{Kierownik zespołu inspektorów.} Faktycznie podejmuje decyzję: codziennie układa
+  plan, zatwierdza go i za niego odpowiada. System tylko proponuje plan. \\
+Wykonawcy & Inspektorzy. Realizują trasy i wpisują wyniki wizyt; znają teren i lokale, więc ich
+  uwagi wracają do kierownika. \\
+Kierownictwo departamentu & Ustala liczbę inspektorów i zasady (częstotliwość kontroli,
+  priorytet skarg); rozlicza program z wyników. \\
+Mieszkańcy i klienci lokali & Ponoszą skutki: im później wykryty problem, tym dłużej są narażeni.
+  Szczególnie dzieci, chorzy i seniorzy. \\
+Właściciele lokali & Ponoszą koszt kontroli i jej skutki dla reputacji; oczekują równego
+  traktowania. \\
+Opinia publiczna, rada miasta & Dane o kontrolach są jawne, więc decyzje można ocenić publicznie,
+  także pod kątem traktowania biedniejszych dzielnic. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Zakres.} Plan jednego dnia pracy: wybór lokali spośród zaległych i zgłoszonych, przydział
+do inspektorów i kolejność wizyt. Poza zakresem: przebieg samej kontroli, kary i zamykanie
+lokali, zatrudnianie inspektorów.
+
+\textbf{Ograniczenia.}
+\begin{itemize}
+  \item liczba inspektorów obecnych danego dnia (urlopy, zwolnienia);
+  \item do 6 wizyt i 8 godzin pracy na inspektora, wizyta trwa około 45 minut, do tego dojazd;
+  \item wizyty obowiązkowe (skargi, licencje, kontrole ponowne) mają pierwszeństwo i nie mogą
+        zostać pominięte, jeśli mieszczą się w dniu;
+  \item częstotliwość kontroli zależy od kategorii ryzyka lokalu (przyjęto co 182, 365 lub
+        730 dni);
+  \item ostateczną decyzję podejmuje człowiek.
+\end{itemize}
+
+% =============================================================================================
+\section{Uzasadnienie}
+
+\begin{itemize}
+  \item \textbf{Wartość dla użytkownika.} Kierownik nie musi ręcznie przeglądać około 7,5 tys.
+        zaległych lokali. Dostaje gotowy plan na cały zespół z uzasadnieniem każdej wizyty
+        i mapą tras, który może zmienić i zatwierdzić. Inspektor dostaje swoją trasę
+        i formularz wyniku.
+  \item \textbf{Uzasadnienie biznesowe.} Te same zasoby dają więcej. W symulacji na danych
+        2025--2026 system znajduje lokale z wynikiem negatywnym średnio o \DaysSys{} dnia
+        wcześniej niż kolejność stosowana przez miasto. Placówki dla dzieci i opieki zdrowotnej
+        znajduje o \DaysHiSys{} dnia wcześniej. Dojazd na wizytę spada z 3,2 do 1,7~km. Przy
+        zespole mniejszym o 20\% system nadal znajduje 65\% lokali z wynikiem negatywnym,
+        a kolejność miasta 53\%.
+  \item \textbf{Inne uzasadnienie.} Zdrowie publiczne (krótsze narażenie na zatrucia),
+        przejrzystość (każda wizyta ma podany powód) i równe traktowanie dzielnic, sprawdzane
+        audytem według dochodu mieszkańców.
+\end{itemize}
+
+% =============================================================================================
+\section{Warianty decyzji}
+
+Wariantem na poziomie operacyjnym jest dopuszczalny plan dnia. Wariantów jest zbyt wiele, by
+przejrzeć je ręcznie, więc porównujemy \emph{reguły} tworzenia planu. Każda daje inny plan
+z tych samych danych (tab.~\ref{tab:variants}). Kierownik dodatkowo wybiera warianty w aplikacji:
+może dodać lub pominąć lokal, zmienić skład zespołu, wagi kryteriów i wyłączyć równoważenie
+dzielnic.
+
+\begin{table}[ht]
+\centering\small
+\caption{Porównywane warianty (reguły ustalania planu).}
+\label{tab:variants}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}lX@{}}
+\toprule
+W0 Kolejność miasta & Stan obecny: kolejność, w jakiej miasto faktycznie kontrolowało lokale
+  (punkt odniesienia). \\
+W1 Losowa & Kolejność losowa; sprawdza, czy ocena nie faworyzuje żadnej reguły. \\
+W2 Tylko ryzyko & Najpierw lokale o największym prawdopodobieństwie wyniku negatywnego. \\
+W3 Ryzyko + AHP & Priorytet łączy ryzyko, wrażliwość klientów i zaległość według wag AHP. \\
+W4 AHP + równoważenie & Jak W3, ale wczesne wizyty rozłożone między dzielnice proporcjonalnie
+  do oczekiwanej liczby wyników negatywnych. \\
+W5 Pełny system & W4 + przydział do inspektorów i trasy (OR-Tools), wizyty obowiązkowe
+  najpierw. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================================
+\section{Kryteria i preferencje}
+
+\begin{table}[ht]
+\centering\small
+\caption{Kryteria, kierunek i pomiar. Wagi pierwszych trzech kryteriów wyznacza AHP.}
+\label{tab:criteria}
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}cX@{}}
+\toprule
+Kryterium & Kierunek & Wskaźnik i pomiar \\
+\midrule
+Ryzyko wyniku negatywnego & max & Prawdopodobieństwo $p$ z modelu (gradient boosting
+  skalibrowany metodą Platta), w przedziale 0--1. \\
+Wrażliwość klientów & max & Waga grupy lokalu z AHP: dzieci \GChildren, opieka zdrowotna
+  \GHealth, restauracje \GRest, handel \GRetail, pozostałe \GOther. \\
+Zaległość & max & Liczba dni po terminie kontroli wynikającym z kategorii ryzyka, w relacji do
+  częstotliwości. \\
+Czas dojazdu & min & Minuty jazdy w trasie (metryka miejska, 20~km/h); w ocenie km na wizytę. \\
+Równe traktowanie dzielnic & $\to 1$ & Wskaźnik obciążenia w kwintylach dochodu: udział
+  wczesnych wizyt / udział wyników negatywnych; najlepiej blisko 1. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Preferencje.} Kierownik porównuje kryteria parami w skali Saaty'ego. Domyślnie ryzyko
+jest \AhpRV{} razy ważniejsze od wrażliwości i \AhpRO{} razy od zaległości, a wrażliwość \AhpVO{}
+razy ważniejsza od zaległości. Wynikające wagi to \WRisk{} / \WVuln{} / \WOverdue{} przy
+współczynniku zgodności CR~=~\CRCrit. Przy CR~>~0,1 aplikacja ostrzega o sprzecznych ocenach.
+Priorytet lokalu to ważona suma kryteriów znormalizowanych w puli kandydatów.
+
+\textbf{Wskaźniki oceny planu} (porównanie wariantów na danych historycznych):
+\begin{itemize}
+  \item o ile dni wcześniej niż kolejność miasta znaleziono lokale z wynikiem negatywnym (max),
+        osobno wszystkie i placówki dla dzieci i opieki zdrowotnej;
+  \item odsetek takich lokali znalezionych w pierwszej połowie okna (max);
+  \item km dojazdu na wizytę (min);
+  \item wskaźnik obciążenia w kwintylach dochodu (jak najbliżej 1);
+  \item odsetek wykonanych wizyt obowiązkowych (warunek: 100\%, jeśli mieszczą się w dniu).
+\end{itemize}
+
+% =============================================================================================
+\section{Dane i niepewność}
+
+\textbf{Źródła} (otwarte dane miasta Chicago):
+\begin{itemize}
+  \item \textit{Food Inspections}: \NInspections{} kontroli \NPlaces{} lokali od \FirstYear{}
+        do \DataUntil: typ i kategoria ryzyka lokalu, adres i współrzędne, data, typ i wynik
+        kontroli, opis naruszeń;
+  \item \textit{Boundaries -- Community Areas}: granice 77 dzielnic;
+  \item \textit{Census Data -- Selected socioeconomic indicators}: dochód na mieszkańca
+        w dzielnicach (2008--2012), tylko do audytu, nie do modelu;
+  \item wyniki wizyt wpisane przez inspektorów w systemie.
+\end{itemize}
+
+\textbf{Niepewność.}
+\begin{itemize}
+  \item \textbf{Wynik kontroli} jest nieznany przed wizytą. Model daje tylko prawdopodobieństwo
+        i ma umiarkowaną trafność: AUC~\AucTestGB{} na danych 2025--2026.
+  \item \textbf{Zgłoszenia} (skargi, podejrzenia zatrucia) nie są znane z wyprzedzeniem.
+  \item \textbf{Dostępność lokalu}: lokal może być zamknięty albo zlikwidowany. W danych jest
+        około 26 tys. wizyt zakończonych wynikiem \textit{Out of Business}.
+  \item \textbf{Czasy dojazdu i wizyty} są przybliżone.
+  \item \textbf{Obciążenie danych}: wyniki znamy tylko dla lokali, które odwiedzono.
+\end{itemize}
+
+\textbf{Przykład.} Wśród 10\% lokali, które model uznał za najbardziej ryzykowne, przewidywał
+średnio \TopDecilePred\% wyników negatywnych, a faktycznie było ich \TopDecileObs\%, przy
+\AllTest\% w całej próbie. Model dobrze wskazuje, \emph{gdzie} szukać, ale nie mówi,
+\emph{który} lokal nie przejdzie kontroli: około dwie trzecie wskazanych lokali kontrolę
+przechodzi. Dlatego plan łączy ryzyko z innymi kryteriami, a decyzję podejmuje człowiek. Drugi
+przykład: inspektor zastaje lokal zamknięty i wpisuje ,,brak dostępu''. Zgłoszenie nie jest wtedy
+zamknięte i wraca do planu przez kolejne 7 dni.
+
+% =============================================================================================
+\section{Szkic rozwiązania}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=navy, fill=navy!6, rounded corners=2pt, align=center, font=\footnotesize,
+              minimum height=1.25cm, text width=2.05cm, inner sep=3pt},
+  hum/.style={draw=accent, fill=accent!10, rounded corners=2pt, align=center, font=\footnotesize,
+              minimum height=1.0cm, text width=2.7cm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]}, navy, thick},
+  harr/.style={-{Stealth[length=2mm]}, accent, thick},
+  lab/.style={font=\scriptsize, text=black!70, align=center},
+  node distance=0.62cm]
+  \node[box] (data) {\textbf{Dane}\\wspólny schemat, dzielnice};
+  \node[box, right=of data] (pred) {\textbf{Predykcja}\\$p$ wyniku\\negatywnego};
+  \node[box, right=of pred] (pref) {\textbf{Preferencje}\\priorytet lokalu (AHP)};
+  \node[box, right=of pref] (dec) {\textbf{Decyzja}\\plan i trasy\\(OR-Tools)};
+  \node[box, right=of dec] (db) {\textbf{Baza}\\plany i~wyniki (SQLite)};
+  \node[hum, below=1.6cm of pref] (mgr) {\textbf{Kierownik}\\zmienia\\i zatwierdza plan};
+  \node[hum, below=1.6cm of db] (insp) {\textbf{Inspektorzy}\\realizują trasy, wpisują wyniki};
+  \node[hum, below=1.6cm of data] (city) {\textbf{Portal danych}\\\textbf{miasta}};
+  \draw[arr] (city) -- node[lab, left] {CSV} (data);
+  \draw[arr] (data) -- (pred);
+  \draw[arr] (pred) -- (pref);
+  \draw[arr] (pref) -- (dec);
+  \draw[arr] (dec) -- (db);
+  \draw[harr] (mgr) -- node[lab, left, pos=0.45] {wagi AHP} (pref);
+  \draw[harr] (mgr.east) -| node[lab, left, pos=0.75] {dodaj / pomiń,\\skład zespołu,\\zatwierdzenie} (dec.south);
+  \draw[harr] (db.south) ++(-0.4,0) -- node[lab, left] {trasa} ([xshift=-4mm]insp.north);
+  \draw[harr] ([xshift=4mm]insp.north) -- node[lab, right] {wynik} ([xshift=0.4cm]db.south);
+  \draw[arr, rounded corners=4pt] (db.north) -- ++(0,0.5) -| node[lab, above, pos=0.25]
+    {wyniki wizyt uzupełniają historię lokali (terminy, cechy modelu)} (data.north);
+\end{tikzpicture}
+\caption{Moduły systemu (granatowe), ludzie i źródło danych (pomarańczowe). Między modułami płyną kolejno: historia kontroli we wspólnym schemacie, prawdopodobieństwa $p$, ranking lokali według priorytetu i plan dnia.}
+\label{fig:arch}
+\end{figure}
+
+Proces decyzyjny jednego dnia (rys.~\ref{fig:arch}):
+\begin{enumerate}
+  \item \textbf{Dane.} Moduł danych pobiera kontrole z portalu miasta, sprowadza je do wspólnego
+        schematu (lokal, typ, kategoria ryzyka, adres, współrzędne, data, typ i wynik kontroli)
+        i przypisuje lokale do dzielnic. Wyniki wpisane w systemie dopisuje do historii.
+  \item \textbf{Predykcja.} Z historii znanej przed danym dniem liczy cechy lokalu
+        i prawdopodobieństwo wyniku negatywnego $p$.
+  \item \textbf{Preferencje.} Łączy $p$, wrażliwość klientów i zaległość w priorytet według
+        wag AHP ustawionych przez kierownika.
+  \item \textbf{Decyzja.} Najpierw wizyty obowiązkowe, potem lokale o najwyższym priorytecie
+        (z równoważeniem dzielnic) rozdzielone na trasy inspektorów obecnych danego dnia.
+  \item \textbf{Kierownik} przegląda propozycję z uzasadnieniem każdej wizyty, poprawia ją
+        i zatwierdza. Plan zapisuje się w bazie.
+  \item \textbf{Inspektorzy} realizują trasy i wpisują wyniki. Wynik zmienia termin następnej
+        kontroli i cechy lokalu. Niezaliczona wizyta wraca po tygodniu jako kontrola ponowna,
+        a brak dostępu nie zamyka zgłoszenia.
+\end{enumerate}
+
+Wszystko, co zależy od miasta (adresy danych, nazwy kolumn, kody wyników, grupy lokali),
+jest w jednej konfiguracji, więc można podłączyć inne miasto.
+
+% =============================================================================================
+\section{Założenia przygotowania prototypu}
+
+\textbf{Co działa w trybie demonstracyjnym.} Prototyp to aplikacja przeglądarkowa (Streamlit)
+z rolami kierownika i inspektora. Działa na danych historycznych: wybiera się dzień z przeszłości,
+a ,,zgłoszenia'' tego dnia to kontrole obowiązkowe, które miasto wtedy wykonało. Zespół
+13~inspektorów, ich nieobecności oraz plany i wyniki z 8~dni roboczych są fikcyjne, generowane
+poleceniem \texttt{insp demo}. Wyniki zgłoszeń pochodzą z danych miasta, a wyniki wizyt
+rutynowych są losowane z prawdopodobieństwa modelu. Na prawdziwych danych działają: pobieranie
+i czyszczenie danych, model, AHP, układanie tras oraz ocena wariantów na historii 2025--2026.
+
+\textbf{Organizacja pracy.} Kod z testami automatycznymi jest w repozytorium GitHub:\\
+\url{https://github.com/wojtke/chicago-inspections-dss}.
+\begin{itemize}
+  \item \textbf{Piotr Iśtok}: moduł predykcyjny (cechy, kalibracja), ocena wariantów na danych
+        historycznych, audyt sprawiedliwości.
+  \item \textbf{Wojciech Jasiński}: moduł decyzyjny (AHP, ograniczenia, trasy), architektura,
+        aplikacja.
+\end{itemize}
+Terminy: Z1 do 13.12, Z2 i Z3 do 20.12.2026.
+
+\subsection*{Założenia i ich krytyczna weryfikacja}
+
+\begin{table}[ht]
+\centering\small
+\caption{Najważniejsze założenia, sposób sprawdzenia i ryzyko.}
+\label{tab:assumptions}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Założenie & Weryfikacja i ryzyko \\
+\midrule
+Model jest wystarczająco trafny, by pomagać & AUC \AucTestGB{} na latach 2025--2026, których model
+  nie widział; 10\% najbardziej ryzykownych lokali nie przechodzi kontroli w \TopDecileObs\%
+  przypadków wobec \AllTest\% ogółem. Trafność umiarkowana, więc decyduje człowiek. \\
+Brak wycieku informacji z przyszłości & Cechy liczone wyłącznie z kontroli sprzed danego dnia;
+  podział czasowy: trening 2015--2023, kalibracja 2024, test 2025--2026. \\
+Ocena przez symulację jest uczciwa & Kolejność losowa daje wynik bliski zera (+0,3 dnia), czyli
+  metoda nie faworyzuje żadnej reguły. Ograniczenie: symulacja zmienia tylko kolejność kontroli,
+  które się odbyły, i nie wie, co znaleziono by w lokalach nieodwiedzonych. \\
+Współrzędne nie dyskryminują dzielnic & Sprawdzone audytem: ze współrzędnymi AUC na teście
+  spadało (\LocTestAuc{} wobec \AucTestGB), a niektóre kwintyle dochodu były wskazywane prawie
+  dwa razy częściej, niż nie przechodziły kontroli. Usunięto je z modelu. \\
+Częstotliwość 182 / 365 / 730 dni & Przyjęta, do sprawdzenia w przepisach miasta. Od niej
+  zależy liczba lokali zaległych. \\
+Wizyta 45 min, 20 km/h, metryka miejska & Przybliżenia; trasy mogą być zbyt optymistyczne.
+  Do potwierdzenia z inspektorami. \\
+Dane o dochodzie 2008--2012 & Najnowsze dostępne dla dzielnic; mogą nie oddawać obecnej sytuacji. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================================
+\section{Wykorzystanie GenAI i odpowiedzialność zespołu}
+
+% DO UZUPEŁNIENIA PRZEZ ZESPÓŁ: sprawdzić i poprawić zakres użycia narzędzi oraz listę
+% elementów przygotowanych samodzielnie.
+\begin{itemize}
+  \item \textbf{Systemy i zakres.} Claude Code (model Claude Opus, Anthropic) przygotował
+        większość kodu i pierwsze wersje tekstów raportów pod kierunkiem zespołu. OpenAI Codex
+        posłużył do niezależnego przeglądu kodu i wyszukiwania błędów.
+  \item \textbf{Sposób weryfikacji.} Testy automatyczne (w tym potok na sztucznym mieście),
+        ręczne przejście aplikacji w przeglądarce, porównanie liczb z danymi źródłowymi,
+        przegląd kodu przez drugi, niezależny model oraz wariant kontrolny w symulacji
+        (kolejność losowa).
+  \item \textbf{Elementy przygotowane samodzielnie.} Wybór tematu i zakresu, określenie decydenta
+        i pytania decyzyjnego, wybór kryteriów i porównania AHP, kluczowe decyzje projektowe
+        (pierwszeństwo wizyt obowiązkowych, decyzja człowieka, usunięcie współrzędnych z modelu
+        po audycie, układanie tras), interpretacja wyników. Zespół odpowiada za całość pracy,
+        w tym za fragmenty przygotowane z pomocą GenAI.
+\end{itemize}
+
+\end{document}
